@@ -1,69 +1,43 @@
+import carregaDados from './data.js'
 
-// Dicionario que contém as listas de categorias
-import {categoriaHabilidades} from "../constants/habilidades.js";
-const containerHabilidade = document.querySelectorAll('.container-habilidades');
-const containerHabilidadesIcones = document.querySelectorAll('.container-habilidades-icones')
+const containerHabilidade = document.querySelectorAll('.container-habilidades')
 
-function carregaHabilidades(modo){
-
-
-    //realiza um loop para cada elemento da classe containerHabilidade
-    containerHabilidade.forEach( (secao,indice) => {
-
-    //reseta o  conteiner para evitar duplicação nos icones
-    containerHabilidadesIcones[indice].innerHTML = "";
-
-    //puxa o valor do date-categoria, que o nome da categoria
-    const categoria = secao.dataset.categoria    
-    
-    console.log(categoria)
-
-    //realizar um loop para cada elemento na lista no dicionario de categoria
-    for( let i = 0; i < categoriaHabilidades[categoria].length; i++){
-        
-        if(modo == "light") {
-            console.log("modo light")
-            containerHabilidadesIcones[indice].innerHTML += `
-                <div class="habilidades-icones">
-                    <img 
-                        src="${categoriaHabilidades[categoria][i].icones[0].iconeLight}" 
-                        alt=logo do ${categoriaHabilidades[categoria][i].titulo}>
-
-                    <h4>${categoriaHabilidades[categoria][i].titulo}</h4>
-                </div>`            
-        }
-
-        else {
-
-            console.log("escuro")
-            containerHabilidadesIcones[indice].innerHTML += `
-                <div class="habilidades-icones">
-                    <img 
-                        src="${categoriaHabilidades[categoria][i].icones[0].iconeDark}" 
-                        alt=logo do ${categoriaHabilidades[categoria][i].titulo}>
-
-                    <h4>${categoriaHabilidades[categoria][i].titulo}</h4>
-                </div>`   
-            }
-        }         
-
-    })
-
-    //modo: se o modo for "light" o algoritmo carrega o icones do modo claro
+// modo: se o modo for "light" o algoritmo carrega os icones do modo claro
+function pegaIconePath(icones, modo) {
+    return modo === 'light' ? icones[0].iconeLight : icones[0].iconeDark
 }
 
-// function escreveContainerHabilidades(temaIcones){
+function renderSkillIcon(habilidade, modo) {
+    const container = document.createElement('div')
+    container.className = 'habilidades-icones'
 
-//     // temaIcones pode ser um dos dois valores = iconeLight ou iconeDark
+    const icone = document.createElement('img')
+    icone.src = pegaIconePath(habilidade.icones, modo)
+    icone.alt = `Ícone de ${habilidade.titulo}`
 
-//     const  containerHabilidadesIcones = document.querySelector('#container-habilidades-icones')
+    const titulo = document.createElement('h4')
+    titulo.textContent = habilidade.titulo
 
-//     containerHabilidadesIcones.innerHTML += `
-//         <div class="habilidades-icones">
-//             <img src="${categoriaHabilidades[i].icones[0][temaIcones]}" alt=logo do ${categoriaHabilidades[i].titulo}>
-//             <h4>${categoriaHabilidades[i].titulo}</h4>
-//         </div>`   
-// }
+    container.append(icone, titulo)
 
+    return container
+}
+
+async function carregaHabilidades(modo) {
+    const categoriaHabilidades = await carregaDados('data/habilidades.json')
+
+    containerHabilidade.forEach((secao) => {
+        const containerIcones = secao.querySelector('.container-habilidades-icones')
+
+        // reseta o conteiner para evitar duplicação nos icones
+        containerIcones.innerHTML = ''
+
+        const categoria = secao.dataset.categoria
+
+        categoriaHabilidades[categoria].forEach((habilidade) => {
+            containerIcones.appendChild(renderSkillIcon(habilidade, modo))
+        })
+    })
+}
 
 export default carregaHabilidades

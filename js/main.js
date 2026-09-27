@@ -20,10 +20,10 @@ initAnimationScroll()
 lightMode()
 
 // carrega e escreve no HTML os icones e titulo das habilidades na seção de Habilidades
-carregaHabilidades()
+await carregaHabilidades()
 
 // carrega os cards de projetos no HTML
-carregaCardProjetos()
+await carregaCardProjetos()
 
 
 // modal --------------------------------------------------------------
